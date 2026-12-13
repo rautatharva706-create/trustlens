@@ -320,14 +320,15 @@
   function updateAiPill(aiStatus) {
     if (!aiStatus) { return; }
     var p = $("pill-ai");
+    p.title = aiStatus.message || "";
     if (aiStatus.status === "LIVE") {
       p.textContent = "AI: LIVE (" + aiStatus.model + " · " + aiStatus.latency_ms + " ms)";
       p.className = "pill up";
     } else if (aiStatus.status === "DISABLED") {
-      p.textContent = "AI: Offline Hybrid NLP";
+      p.textContent = "AI: Hybrid Local NLP";
       p.className = "pill info";
     } else {
-      p.textContent = "AI: Fallback (" + (aiStatus.error_code || aiStatus.status) + ")";
+      p.textContent = "AI: Hybrid NLP (" + (aiStatus.http_status ? "HTTP " + aiStatus.http_status : aiStatus.status) + ")";
       p.className = "pill warn";
     }
   }
@@ -635,6 +636,17 @@
           tbody.appendChild(tr);
         });
       }
+    }
+
+    var rem = $("git-remote");
+    if (rem) {
+      clear(rem);
+      rem.appendChild(el("small", null, "GitHub Remote (origin)"));
+      rem.appendChild(document.createTextNode(
+        git.remote_url && git.remote_url !== "NOT CONFIGURED"
+          ? git.remote_url + " — ready to push via: git push -u origin " + git.branch
+          : "No remote configured yet (local repository only)."
+      ));
     }
 
     var prot = $("git-protection");

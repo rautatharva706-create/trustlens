@@ -12,6 +12,7 @@ _GIT_ALLOWED = {
     ("log", "-n", "10", "--format=%h%x1f%an%x1f%ar%x1f%s"),
     ("status", "--porcelain"),
     ("branch", "--format=%(refname:short)"),
+    ("remote", "get-url", "origin"),
     ("check-ignore", ".env"),
 }
 
@@ -59,6 +60,7 @@ def git_info():
                 changes.append({"status": line[:2].strip() or "M", "path": line[3:]})
 
     env_ignored = _git(["check-ignore", ".env"], allow_empty=True) is not None
+    remote_url = _git(["remote", "get-url", "origin"])
     return {
         "repository": available,
         "branch": branch or "UNAVAILABLE",
@@ -69,6 +71,7 @@ def git_info():
         "changes": changes,
         "working_tree_clean": available and bool(commit) and not changes,
         "env_ignored": env_ignored,
+        "remote_url": remote_url or "NOT CONFIGURED",
     }
 
 

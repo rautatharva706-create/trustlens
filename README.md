@@ -168,6 +168,16 @@ One-command startup with automated tests and security scans:
 
 Then open `http://127.0.0.1:5000` in your browser.
 
+### Optional: Pushing to GitHub & Triggering CI/CD
+The local repository already includes `.github/workflows/ci.yml` and `.gitignore` (protecting `.env`). To publish to GitHub (`https://github.com/rautatharva706-create`):
+1. Create an empty repository named `trustlens` on GitHub under `rautatharva706-create`.
+2. Verify or set remote and push:
+```bash
+git remote -v
+git push -u origin main
+```
+Once pushed, GitHub Actions will automatically run `flake8`, `bandit`, `pytest`, and `behave`.
+
 ## 16. Live Demonstration Guide (7-Minute Exam)
 Use the four built-in presets in order:
 1. **Positive feedback:** `"The new cloud release is super fast, reliable, and smooth!"` -> `POSITIVE`, `P3`, highlights Courses 7, 8, 14, 15.

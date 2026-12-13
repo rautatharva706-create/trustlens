@@ -85,7 +85,7 @@ def test_git_endpoint(client):
     res = client.get("/api/git?active=1")
     assert res.status_code == 200
     git = res.get_json()["data"]
-    assert "branch" in git and "commit" in git and "commits" in git and "changes" in git
+    assert "branch" in git and "commit" in git and "commits" in git and "changes" in git and "remote_url" in git
 
 
 def test_unknown_route_returns_json_error(client):

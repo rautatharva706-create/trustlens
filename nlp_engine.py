@@ -442,10 +442,12 @@ def analyze_review(product_name, category, cleaned_text, security_report=None,
         return live_result
 
     fallback = analyze(cleaned_text, security_report=security_report)
-    fallback["analysis_mode"] = (
-        "HYBRID LOCAL NLP (Testing/Offline)"
-        if ai_status["status"] == "DISABLED"
-        else f"HYBRID LOCAL FALLBACK (SambaNova {ai_status['status']})"
-    )
+    if ai_status["status"] == "DISABLED":
+        mode = "Hybrid Local NLP (Offline/Testing)"
+    elif ai_status.get("http_status"):
+        mode = f"Hybrid Local NLP (SambaNova HTTP {ai_status['http_status']})"
+    else:
+        mode = f"Hybrid Local NLP ({ai_status['status']})"
+    fallback["analysis_mode"] = mode
     fallback["ai_status"] = ai_status
     return fallback

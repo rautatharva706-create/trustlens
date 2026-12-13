@@ -347,7 +347,7 @@ button:disabled { opacity: 0.6; cursor: wait; }
 
 /* Pipeline */
 .pipeline-wrap { margin-bottom: 12px; }
-.pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+.pipeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stage {
   background: var(--bg);
   border: 1px solid var(--line);
