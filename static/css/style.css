@@ -266,6 +266,8 @@ button:disabled { opacity: 0.6; cursor: wait; }
 .sentence-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
 .issue-list { margin: 4px 0; padding-left: 18px; font-size: 0.84rem; }
 .apply-fix { margin-top: 6px; padding: 3px 10px; font-size: 0.78rem; }
+.ext-link { color: var(--primary-dark); font-weight: 600; text-decoration: underline; }
+.ext-link:hover { color: var(--primary); }
 .presets, .api-actions, .inspector-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 .api-actions { margin: 8px 0 12px; }
 .sec-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 10px; }

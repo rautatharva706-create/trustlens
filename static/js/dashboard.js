@@ -44,7 +44,7 @@
       var tabId = btn.getAttribute("data-tab");
       activateTab(tabId);
       if (tabId === "tab-git") {
-        api("GET", "/api/git?active=1", null, true).then(function (r) {
+        api("GET", "/api/git?active=1&refresh=1", null, true).then(function (r) {
           if (r.status === 200) { renderGit(r.json.data); }
         });
       }
@@ -595,21 +595,47 @@
     $("log-raw").textContent = logs.length ? JSON.stringify(logs[0], null, 2) : "-";
   }
 
-  /* ---------- real-time git tab & pills ---------- */
+  /* ---------- real-time git & github mirror ---------- */
+  function safeGithubLink(url, label) {
+    if (!url || url.indexOf("https://github.com/") !== 0) {
+      return document.createTextNode(label || url || "");
+    }
+    var a = el("a", "ext-link", label || url);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  }
+
+  function updateCiPill(ci) {
+    if (!ci) { return; }
+    var p = $("pill-ci");
+    p.textContent = "CI/CD: " + ci.status;
+    p.title = ci.remote_status || "";
+    p.className = "pill " + (
+      ci.status === "PASSING" ? "up" :
+        ci.status === "FAILING" ? "down" :
+          (ci.status === "RUNNING" || ci.status === "CONFIGURED") ? "warn" : "down"
+    );
+  }
+
   function renderGit(git) {
     var bp = $("pill-branch"), cp = $("pill-commit");
-    bp.textContent = "Branch: " + git.branch;
+    bp.textContent = "Branch: " + git.branch + (git.sync_status === "SYNCED" ? " (Synced)" : "");
     cp.textContent = "Commit: " + git.commit;
     bp.className = "pill " + (git.repository && git.branch !== "UNAVAILABLE" ? "up" : "warn");
     cp.className = "pill " + (git.repository && git.commit !== "UNAVAILABLE" ? "up" : "warn");
-    $("foot-git").textContent = "Git: " + git.branch + " @ " + git.commit;
+    $("foot-git").textContent = "Git: " + git.branch + " @ " + git.commit +
+      (git.sync_status ? " (" + git.sync_status + ")" : "");
+    if (git.ci) { updateCiPill(git.ci); }
 
     var gk = $("git-kpis");
     if (gk) {
       clear(gk);
-      gk.appendChild(kpi("Repository (.git)", git.repository ? "ACTIVE" : "MISSING", git.repository ? "green" : "red"));
-      gk.appendChild(kpi("Current Branch", git.branch));
+      gk.appendChild(kpi("Current Branch", git.branch, git.repository ? "green" : "red"));
       gk.appendChild(kpi("Latest Commit", git.commit));
+      gk.appendChild(kpi("GitHub Sync", git.sync_status || "LOCAL ONLY",
+        git.sync_status === "SYNCED" ? "green" : "amber"));
       var treeText = !git.repository ? "UNAVAILABLE" :
         (git.working_tree_clean ? "CLEAN" : git.changes.length + " CHANGE(S)");
       gk.appendChild(kpi("Working Tree", treeText, git.working_tree_clean ? "green" : "amber"));
@@ -638,15 +664,58 @@
       }
     }
 
+    var gh = git.github || {};
     var rem = $("git-remote");
     if (rem) {
       clear(rem);
-      rem.appendChild(el("small", null, "GitHub Remote (origin)"));
-      rem.appendChild(document.createTextNode(
-        git.remote_url && git.remote_url !== "NOT CONFIGURED"
-          ? git.remote_url + " — ready to push via: git push -u origin " + git.branch
-          : "No remote configured yet (local repository only)."
-      ));
+      rem.appendChild(el("small", null, "GitHub Repository Status (Live Remote Mirror)"));
+      if (gh.configured && gh.web_url) {
+        rem.appendChild(safeGithubLink(gh.web_url, gh.web_url));
+        var stateLine = " — Tracking: " + (git.upstream || "none") + " (" + (git.sync_status || "LOCAL") + ")";
+        if (gh.reachable && gh.pushed_at) {
+          stateLine += " | Last pushed to GitHub: " + gh.pushed_at;
+        } else if (gh.error) {
+          stateLine += " | Remote check: " + gh.error;
+        }
+        rem.appendChild(document.createTextNode(stateLine));
+      } else {
+        rem.appendChild(document.createTextNode("No GitHub origin remote configured."));
+      }
+    }
+
+    var ciBox = $("git-ci-box");
+    if (ciBox) {
+      clear(ciBox);
+      ciBox.appendChild(el("small", null, "GitHub Actions CI/CD Status (Course 12)"));
+      var ciInfo = git.ci || {};
+      var run = ciInfo.latest_run || gh.latest_run;
+      if (run) {
+        var outcome = (run.conclusion || run.status || "active").toUpperCase();
+        ciBox.appendChild(el("span", "badge " + (outcome === "SUCCESS" ? "b-positive" :
+          outcome === "FAILURE" ? "b-negative" : "b-spam"), outcome));
+        ciBox.appendChild(document.createTextNode(
+          " " + run.name + " #" + run.run_number + " (" + run.branch + " @ " + run.sha + ") — "
+        ));
+        if (run.html_url) { ciBox.appendChild(safeGithubLink(run.html_url, "Open Workflow Run")); }
+      } else if (gh.reachable && gh.workflow_state === "active") {
+        ciBox.appendChild(el("span", "badge b-neutral", "ACTIVE WORKFLOW"));
+        ciBox.appendChild(document.createTextNode(" TrustLens CI registered on GitHub — "));
+        ciBox.appendChild(safeGithubLink(gh.actions_url, "Open GitHub Actions"));
+      } else {
+        ciBox.appendChild(document.createTextNode(ciInfo.remote_status || "Configured locally (.github/workflows/ci.yml)."));
+      }
+    }
+
+    var br = $("git-branches");
+    if (br) {
+      clear(br);
+      br.appendChild(el("small", null, "Local & GitHub Remote Branches"));
+      var localTxt = "Local: " + (git.branches && git.branches.length ? git.branches.join(", ") : "None");
+      var ghBranches = (gh.remote_branches || []).map(function (b) { return b.name + " @ " + b.sha; });
+      var remoteTxt = ghBranches.length
+        ? " | On GitHub: " + ghBranches.join(", ")
+        : (git.remote_branches && git.remote_branches.length ? " | Tracking: " + git.remote_branches.join(", ") : "");
+      br.appendChild(document.createTextNode(localTxt + remoteTxt));
     }
 
     var prot = $("git-protection");
@@ -655,17 +724,8 @@
       prot.appendChild(el("small", null, ".gitignore Secret Protection (Courses 5 & 13)"));
       prot.appendChild(document.createTextNode(
         git.env_ignored
-          ? ".env is PROTECTED & ignored by Git — your SambaNova API key is never committed."
+          ? ".env is PROTECTED & ignored by Git — your SambaNova API key is never committed or pushed."
           : "Warning: .env ignore rule could not be verified."
-      ));
-    }
-
-    var br = $("git-branches");
-    if (br) {
-      clear(br);
-      br.appendChild(el("small", null, "Local Branches"));
-      br.appendChild(document.createTextNode(
-        git.branches && git.branches.length ? git.branches.join(", ") : "None"
       ));
     }
 
@@ -677,7 +737,7 @@
       } else if (!git.changes || !git.changes.length) {
         var okLi = el("li");
         okLi.appendChild(el("span", "pass", "CLEAN"));
-        okLi.appendChild(document.createTextNode(" Working tree has no uncommitted changes."));
+        okLi.appendChild(document.createTextNode(" Working tree matches committed snapshot."));
         ch.appendChild(okLi);
       } else {
         git.changes.forEach(function (f) {
@@ -694,8 +754,8 @@
   if (gitBtn) {
     gitBtn.addEventListener("click", function () {
       gitBtn.disabled = true;
-      gitBtn.textContent = "Refreshing...";
-      api("GET", "/api/git?active=1", null, true)
+      gitBtn.textContent = "Syncing with GitHub...";
+      api("GET", "/api/git?active=1&refresh=1", null, true)
         .then(function (r) {
           if (r.status === 200) { renderGit(r.json.data); }
           return refresh();
@@ -727,8 +787,7 @@
     var aiPill = $("pill-ai");
     aiPill.textContent = "AI: " + d.environment.ai_provider + " (" + d.environment.ai_model + ")";
     aiPill.className = "pill " + (d.environment.ai_key_configured ? "info" : "warn");
-    var ci = $("pill-ci"); ci.textContent = "CI/CD: " + d.ci.status;
-    ci.className = "pill " + (d.ci.status === "CONFIGURED" ? "warn" : "down");
+    updateCiPill(d.ci);
     $("pill-stateless").className = "pill info";
 
     var pipe = $("pipeline");

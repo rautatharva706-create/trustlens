@@ -82,10 +82,20 @@ def test_live_preview_does_not_inflate_metrics(client):
 
 
 def test_git_endpoint(client):
+    import project_info
     res = client.get("/api/git?active=1")
     assert res.status_code == 200
     git = res.get_json()["data"]
-    assert "branch" in git and "commit" in git and "commits" in git and "changes" in git and "remote_url" in git
+    assert "branch" in git and "commit" in git and "commits" in git
+    assert "sync_status" in git and "github" in git and "ci" in git
+    assert project_info.parse_github_slug("https://github.com/user/repo.git") == "user/repo"
+    assert project_info.parse_github_slug("git@github.com:user/repo.git") == "user/repo"
+    ci_pass = project_info.ci_status({
+        "reachable": True,
+        "latest_run": {"run_number": 1, "conclusion": "success", "status": "completed",
+                       "branch": "main", "sha": "abc1234"},
+    })
+    assert ci_pass["status"] == "PASSING"
 
 
 def test_unknown_route_returns_json_error(client):

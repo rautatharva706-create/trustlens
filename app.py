@@ -298,29 +298,36 @@ def create_app(overrides=None):
 
     @app.get("/api/git")
     def git_status_live():
-        info_data = project_info.git_info()
+        force = request.args.get("refresh") == "1"
+        allow_net = not settings.get("TESTING", False)
+        info_data = project_info.git_info(force_refresh=force, allow_network=allow_net)
+        info_data["ci"] = project_info.ci_status(info_data.get("github"))
         if request.args.get("active") == "1":
             registry.activate(
                 5,
-                f"Read real-time Git state ({info_data['branch']} @ {info_data['commit']}).",
+                f"Read real-time Git & GitHub state ({info_data['branch']} @ {info_data['commit']}, "
+                f"{info_data['sync_status']}).",
                 g.request_id,
             )
-            registry.activate(8, "Served live Git repository status via GET /api/git.", g.request_id)
+            registry.activate(8, "Served live Git & GitHub sync via GET /api/git.", g.request_id)
         return ok(info_data)
 
     @app.get("/api/project-info")
     def info():
         rid = g.request_id
+        allow_net = not settings.get("TESTING", False)
+        git_data = project_info.git_info(allow_network=allow_net)
+        ci_data = project_info.ci_status(git_data.get("github"))
         registry.activate(3, "Served the sprint board from project_info.py.", rid)
         registry.activate(4, "Served the SDLC and module architecture mapping.", rid)
-        registry.activate(5, "Read the branch and commit with whitelisted git commands.", rid)
+        registry.activate(5, "Read the branch, commit and GitHub remote status.", rid)
         registry.activate(6, "Checked that run.sh and run.bat exist.", rid)
-        registry.activate(12, "Verified the GitHub Actions workflow file exists.", rid)
+        registry.activate(12, "Checked local CI workflow and live GitHub Actions state.", rid)
         return ok({
-            "git": project_info.git_info(),
+            "git": git_data,
             "environment": project_info.env_info(settings),
             "scripts": project_info.scripts_status(),
-            "ci": project_info.ci_status(),
+            "ci": ci_data,
             "containers": project_info.containerization(),
             "sprint_board": project_info.sprint_board(),
             "architecture": project_info.architecture(),
