@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrustLens — AI Product Review &amp; DevSecOps Triage</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-poll-ms="{{ poll_ms }}">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">TL</span>
+      <div>
+        <h1>TrustLens</h1>
+        <p>AI Product Review &amp; Security Triage — Live IBM 15-Course Demonstration</p>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill" id="pill-status">System: checking</span>
+      <span class="pill" id="pill-stateless">12-Factor Stateless</span>
+      <span class="pill" id="pill-ai">AI: checking</span>
+      <span class="pill" id="pill-branch">Branch: -</span>
+      <span class="pill" id="pill-commit">Commit: -</span>
+      <span class="pill" id="pill-ci">CI/CD: -</span>
+      <span class="pill" id="pill-uptime">Uptime: -</span>
+    </div>
+  </header>
+
+  <section class="intro-strip" aria-label="How TrustLens works">
+    <div class="intro-inner">
+      <div class="step-card">
+        <span class="step-num">1</span>
+        <div>
+          <strong>Enter Any Review</strong>
+          <p>Type real customer feedback or pick a demo scenario.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">2</span>
+        <div>
+          <strong>Security Scan (C13)</strong>
+          <p>XSS, SQL injection &amp; bad URLs are neutralized first.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">3</span>
+        <div>
+          <strong>AI / NLP Triage (C7)</strong>
+          <p>Classifies Sentiment &amp; Priority (P1 Outage, P2 Threat, P3 Normal).</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <span class="step-num">4</span>
+        <div>
+          <strong>Live IBM Mapping (C15)</strong>
+          <p>Metrics, JSON logs &amp; active IBM courses update instantly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Workspace views">
+    <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="tab-demo">1. Live Review Triage</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="tab-concepts">2. IBM 15-Course Inspector</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="tab-observability">3. Health, Metrics &amp; Logs</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="tab-testing">4. Automated Tests &amp; API</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="tab-architecture">5. Architecture &amp; Engineering</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="tab-git">6. Git &amp; Version Control</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: LIVE REVIEW TRIAGE -->
+    <div id="tab-demo" class="tab-panel active" data-tab-panel="tab-demo">
+      <section class="panel" id="sec-kpi-summary">
+        <div class="sec-head">
+          <h2>Live Triage Summary <span class="tag">Real-Time Counters</span></h2>
+          <button type="button" class="mini" data-jump-tab="tab-observability">View Golden Signals &amp; Logs</button>
+        </div>
+        <div class="kpis" id="kpi-main"></div>
+      </section>
+
+      <div class="two-col">
+        <section id="sec-analyzer" class="panel">
+          <h2>Step 1 · Submit a Product Review <span class="tag">Courses 7, 8, 13</span></h2>
+          <p class="note">Test any real-world customer review or click a preset below. Uses SambaNova AI with instant Hybrid Python NLP fallback.</p>
+          <form id="review-form" autocomplete="off">
+            <div class="form-row">
+              <div>
+                <label for="product">Product or service name</label>
+                <input id="product" maxlength="100" value="Cloud Platform" required>
+              </div>
+              <div>
+                <label for="category">Area / Category (optional)</label>
+                <select id="category">
+                  <option value="">(optional — general)</option>
+                  <option value="general">general</option>
+                  <option value="payments">payments</option>
+                  <option value="login">login</option>
+                  <option value="performance">performance</option>
+                  <option value="ui">ui</option>
+                  <option value="support">support</option>
+                  <option value="other">other</option>
+                </select>
+              </div>
+            </div>
+            <label for="review">Customer review or payload to analyze</label>
+            <textarea id="review" rows="4" maxlength="1000" required placeholder="Type any text... TrustLens updates sentiment, security & sentence check automatically in real time!"></textarea>
+            <label class="inline-check" for="live-type-toggle">
+              <input type="checkbox" id="live-type-toggle" checked>
+              <span>Real-time auto-analyze while typing (recognizes sentiment, threats &amp; sentence correctness instantly)</span>
+            </label>
+
+            <p class="field-hint">Quick Demo Presets:</p>
+            <div class="presets">
+              <button type="button" class="ghost" data-preset="positive">1. Positive Review (P3)</button>
+              <button type="button" class="ghost" data-preset="critical">2. Critical Outage (P1)</button>
+              <button type="button" class="ghost" data-preset="xss">3. XSS Attack (P2)</button>
+              <button type="button" class="ghost" data-preset="spam">4. Promo Spam (P2)</button>
+            </div>
+            <button type="submit" id="analyze-btn" class="primary">Analyze Review Now</button>
+            <p id="form-error" class="error" role="alert"></p>
+          </form>
+
+          <div id="xss-shield" class="shield">
+            <div class="shield-head">
+              <strong>Security Shield <span class="tag">Course 13 · DevSecOps</span></strong>
+              <span id="shield-badge" class="badge b-clean">ARMED · MONITORING</span>
+            </div>
+            <div class="shield-stats" id="shield-stats">
+              <span>Threats detected: 0</span>
+              <span>Neutralized: 0</span>
+              <span>XSS: 0</span>
+              <span>SQLi: 0</span>
+            </div>
+            <div class="box" id="shield-report">
+              <small>How this protects the app</small>
+              Every review is scanned for scripts, SQL injection, and unsafe URLs before AI/NLP runs, then escaped safely.
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="sec-result">
+          <h2>Step 2 · Analysis Result &amp; Why It Happened</h2>
+          <div id="sec-pipeline" class="pipeline-wrap">
+            <p class="field-hint">6-Stage Processing Pipeline (Course 1):</p>
+            <div class="pipeline" id="pipeline"></div>
+          </div>
+          <div id="result">
+            <div class="empty-guide">
+              <h3>Ready to analyze</h3>
+              <p>Click one of the 4 Quick Demo Presets or type your own customer feedback on the left, then click <strong>Analyze Review Now</strong>.</p>
+              <ul>
+                <li><strong>P1 Critical Incident:</strong> Payment, login, checkout, or severe crash issues.</li>
+                <li><strong>P2 Blocked Threat:</strong> XSS scripts, SQL injection, malicious URLs, or spam.</li>
+                <li><strong>P3 Standard Feedback:</strong> Positive, neutral, or general product comments.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section id="sec-feed" class="panel">
+        <h2>Recent Triage History <span class="tag">Stored in SQLite</span></h2>
+        <div id="feed" class="feed"><p class="note">No reviews analyzed yet in this session.</p></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: IBM 15-COURSE CONCEPT INSPECTOR -->
+    <div id="tab-concepts" class="tab-panel" data-tab-panel="tab-concepts">
+      <section id="sec-concepts" class="panel">
+        <div class="sec-head">
+          <div>
+            <h2>IBM 15-Course Concept Inspector <span class="tag">Course 15 · Single Source of Truth</span></h2>
+            <p class="note">Every course below links to its real Python module, honest implementation status, and live activation history.</p>
+          </div>
+          <div class="inspector-controls">
+            <button type="button" class="mini active" data-filter="ALL">All (15)</button>
+            <button type="button" class="mini" data-filter="ACTIVE">Active Now</button>
+            <button type="button" class="mini" data-filter="IMPLEMENTED">Implemented</button>
+            <button type="button" class="mini" data-filter="DEMONSTRATED">Demonstrated</button>
+            <button type="button" class="mini" data-filter="CONFIGURED">Configured</button>
+            <button type="button" class="mini" id="expand-all-btn">Expand all</button>
+            <button type="button" class="mini" id="collapse-all-btn">Collapse all</button>
+          </div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="two-col wide-left">
+          <div id="courses" class="courses"></div>
+          <div class="timeline-card">
+            <h3>Live Activation Timeline</h3>
+            <p class="note">Updates automatically whenever a user action triggers a module.</p>
+            <ul id="timeline" class="timeline"><li class="note">No activations yet.</li></ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: HEALTH, METRICS & LOGS -->
+    <div id="tab-observability" class="tab-panel" data-tab-panel="tab-observability">
+      <section id="sec-signals" class="panel">
+        <h2>SRE Golden Signals &amp; Detailed Metrics <span class="tag">Course 14 · Observability</span></h2>
+        <p class="note">Tracks application reliability in real time. Dashboard polling endpoints are excluded from traffic counts.</p>
+        <div class="kpis small" id="kpi-extra"></div>
+        <div class="signals" id="signals"></div>
+      </section>
+
+      <section id="sec-logs" class="panel">
+        <h2>Structured JSON Audit Logs <span class="tag">Course 14 · logs/trustlens.jsonl</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Time</th><th>Level</th><th>Endpoint</th><th>Latency</th><th>Event Summary</th><th>Courses</th></tr>
+            </thead>
+            <tbody id="log-body"></tbody>
+          </table>
+        </div>
+        <details>
+          <summary>View Raw JSON of Latest Audit Log Entry</summary>
+          <pre id="log-raw">-</pre>
+        </details>
+      </section>
+    </div>
+
+    <!-- TAB 4: AUTOMATED TESTS & API -->
+    <div id="tab-testing" class="tab-panel" data-tab-panel="tab-testing">
+      <section id="sec-tests" class="panel">
+        <h2>Live TDD, BDD &amp; Security Self-Test <span class="tag">Courses 11, 13</span></h2>
+        <p class="note">Executes the actual <code>pytest</code> and <code>behave</code> test suites on the server. Results are never simulated.</p>
+        <button id="test-btn" class="primary">Run Live TDD &amp; Security Self-Test</button>
+        <div id="test-summary" class="test-summary"></div>
+        <div id="bdd-summary" class="bdd-summary"></div>
+        <ul id="test-list" class="test-list"></ul>
+      </section>
+
+      <section id="sec-api" class="panel">
+        <h2>Interactive Flask REST API Inspector <span class="tag">Course 8 · JSON APIs</span></h2>
+        <p class="note">Click any endpoint below (or submit a review in Tab 1) to inspect the real HTTP request and JSON response.</p>
+        <div class="api-actions">
+          <button type="button" class="mini" data-inspect="/health">Inspect GET /health</button>
+          <button type="button" class="mini" data-inspect="/api/metrics">Inspect GET /api/metrics</button>
+          <button type="button" class="mini" data-inspect="/api/concepts">Inspect GET /api/concepts</button>
+          <button type="button" class="mini" data-inspect="/api/reviews?limit=5">Inspect GET /api/reviews</button>
+          <button type="button" class="mini" data-inspect="/api/git?active=1">Inspect GET /api/git</button>
+          <button type="button" class="mini" data-inspect="/api/project-info">Inspect GET /api/project-info</button>
+        </div>
+        <div class="api-head" id="api-head"><span class="note">No manual inspection run yet.</span></div>
+        <div class="two-col">
+          <div><h3>Request Payload</h3><pre id="api-req">-</pre></div>
+          <div><h3>Response JSON</h3><pre id="api-res">-</pre></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 5: ARCHITECTURE & ENGINEERING -->
+    <div id="tab-architecture" class="tab-panel" data-tab-panel="tab-architecture">
+      <section id="sec-calms" class="panel">
+        <h2>DevOps Culture &amp; CALMS Principles <span class="tag">Course 1</span></h2>
+        <div class="calms" id="calms"></div>
+      </section>
+
+      <section id="sec-engineering" class="panel">
+        <h2>Engineering Practices, Cloud &amp; Architecture <span class="tag">Courses 2–6, 9, 10, 12</span></h2>
+        <p class="note">Honest runtime reporting: architectural and pre-configured items are clearly distinguished from locally running components.</p>
+        <div class="grid3" id="eng-grid"></div>
+      </section>
+    </div>
+
+    <!-- TAB 6: GIT & VERSION CONTROL (REAL-TIME) -->
+    <div id="tab-git" class="tab-panel" data-tab-panel="tab-git">
+      <section id="sec-git" class="panel">
+        <div class="sec-head">
+          <div>
+            <h2>Real-Time Git &amp; Version Control <span class="tag">Course 5 · Live .git Inspector</span></h2>
+            <p class="note">Reads branch, commit hash, commit history, and working-tree changes directly from the local <code>.git</code> repository (auto-refreshes every 3 seconds).</p>
+          </div>
+          <button type="button" id="git-refresh-btn" class="primary">Refresh Git Status Now</button>
+        </div>
+        <div class="kpis" id="git-kpis"></div>
+      </section>
+
+      <div class="two-col">
+        <section class="panel">
+          <h2>Recent Commits <span class="tag">git log</span></h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Hash</th><th>Author</th><th>When</th><th>Commit Message</th></tr>
+              </thead>
+              <tbody id="git-commits"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Working Tree &amp; Secret Protection <span class="tag">git status &amp; .gitignore</span></h2>
+          <div id="git-protection" class="box"></div>
+          <div id="git-branches" class="box"></div>
+          <h3>Modified / Untracked Files</h3>
+          <ul id="git-changes" class="test-list"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span id="foot-git">Git: -</span>
+    <span>Developed by Atharva Sunil Raut · IBM DevOps and Software Engineering Professional Certificate (15 Courses)</span>
+  </footer>
+
+  <div id="impl-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-title">Implementation Inspector</h2>
+          <p id="modal-sub" class="note"></p>
+        </div>
+        <button type="button" id="modal-close" class="mini">Close</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
